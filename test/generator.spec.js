@@ -197,6 +197,8 @@ const expectedFiles = {
 
     test: [
         `${CLIENT_TEST_SRC_DIR}jest.conf.js`,
+        `${CLIENT_TEST_SRC_DIR}jest-runner.js`,
+        `${CLIENT_TEST_SRC_DIR}jest-sonar-lcov-fix.js`,
     ],
 
     protractor: [

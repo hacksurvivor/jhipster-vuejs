@@ -1,0 +1,23 @@
+const { spawnSync } = require('child_process');
+
+const { fixLcovForSonar } = require('./jest-sonar-lcov-fix');
+
+const jestBin = require.resolve('jest/bin/jest');
+const jestArgs = [
+    '--coverage',
+    '--logHeapUsage',
+    '--maxWorkers=2',
+    '--no-cache',
+    '--config',
+    'src/test/javascript/jest.conf.js',
+    ...process.argv.slice(2)
+];
+
+const result = spawnSync(process.execPath, [jestBin, ...jestArgs], { stdio: 'inherit' });
+const status = result.status === null ? 1 : result.status;
+
+if (status === 0) {
+    fixLcovForSonar();
+}
+
+process.exit(status);

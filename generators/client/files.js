@@ -304,6 +304,8 @@ const vueFiles = {
             path: TEST_SRC_DIR,
             templates: [
                 'jest.conf.js',
+                'jest-runner.js',
+                'jest-sonar-lcov-fix.js',
             ]
         }
     ],
@@ -312,6 +314,8 @@ const vueFiles = {
             path: TEST_SRC_DIR,
             templates: [
                 'jest.conf.js',
+                'jest-runner.js',
+                'jest-sonar-lcov-fix.js',
                 'spec/app/account/account.service.spec.ts',
                 'spec/app/core/home/home.component.spec.ts',
                 'spec/app/core/error/error.component.spec.ts',

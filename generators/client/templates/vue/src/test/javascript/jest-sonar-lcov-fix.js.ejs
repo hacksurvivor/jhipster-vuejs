@@ -1,0 +1,61 @@
+const fs = require('fs');
+const path = require('path');
+
+const PROJECT_ROOT = path.resolve(__dirname, '../../..');
+const LCOV_FILE = path.join(PROJECT_ROOT, '<%= BUILD_DIR %>test-results/lcov.info');
+
+function toUnixPath(filePath) {
+    return filePath.replace(/\\/g, '/');
+}
+
+function getComponentPath(sourceFile) {
+    const vueFile = path.isAbsolute(sourceFile) ? sourceFile : path.resolve(PROJECT_ROOT, sourceFile);
+    if (!vueFile.endsWith('.vue') || !fs.existsSync(vueFile)) {
+        return sourceFile;
+    }
+
+    const vueContent = fs.readFileSync(vueFile, 'utf8');
+    const scriptMatch = vueContent.match(/<script[^>]*\ssrc=["']([^"']+\.component\.ts)["'][^>]*>/);
+
+    if (!scriptMatch) {
+        return sourceFile;
+    }
+
+    const componentPath = path.resolve(path.dirname(vueFile), scriptMatch[1]);
+    return toUnixPath(path.relative(PROJECT_ROOT, componentPath));
+}
+
+function remapLcovForSonar(lcovContent) {
+    return lcovContent
+        .split('\n')
+        .map(line => {
+            if (!line.startsWith('SF:')) {
+                return line;
+            }
+
+            return `SF:${getComponentPath(line.slice(3))}`;
+        })
+        .join('\n');
+}
+
+function fixLcovForSonar() {
+    if (!fs.existsSync(LCOV_FILE)) {
+        return;
+    }
+
+    const lcovContent = fs.readFileSync(LCOV_FILE, 'utf8');
+    const fixedContent = remapLcovForSonar(lcovContent);
+
+    if (fixedContent !== lcovContent) {
+        fs.writeFileSync(LCOV_FILE, fixedContent);
+    }
+}
+
+if (require.main === module) {
+    fixLcovForSonar();
+}
+
+module.exports = {
+    fixLcovForSonar,
+    remapLcovForSonar
+};
